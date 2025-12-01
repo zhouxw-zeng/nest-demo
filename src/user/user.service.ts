@@ -13,7 +13,7 @@ import {
   UserDetailDTO,
   // UserUpdateDTO,
   LoginResponseDTO,
-  ApiResponse,
+  // ApiResponse,
 } from './dto/user.dto';
 
 @Injectable()
@@ -24,7 +24,7 @@ export class UserService {
   ) {}
 
   // 用户注册
-  async register(dto: UserRegisterDTO): Promise<ApiResponse<UserDetailDTO>> {
+  async register(dto: UserRegisterDTO): Promise<UserDetailDTO> {
     // 检查用户名是否已存在
     const existingUser = await this.userRepository.findByUsername(dto.username);
     if (existingUser) {
@@ -44,13 +44,7 @@ export class UserService {
     });
 
     // 转换为DTO返回
-    const userDetail = this.mapToUserDetailDTO(newUser);
-
-    return {
-      code: 200,
-      message: '注册成功',
-      data: userDetail,
-    };
+    return this.mapToUserDetailDTO(newUser);
   }
 
   // 根据ID获取用户（用于JWT验证）
@@ -81,64 +75,64 @@ export class UserService {
     return {
       token,
       user: this.mapToUserDetailDTO(user),
-      message: '登录成功',
     };
   }
 
   // 查询用户详情
-  async getUserDetail(id: number): Promise<ApiResponse<UserDetailDTO>> {
+  async getUserDetail(id: number): Promise<UserDetailDTO> {
     const user = await this.userRepository.findById(id);
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
 
-    return {
-      code: 200,
-      message: '查询成功',
-      data: this.mapToUserDetailDTO(user),
-    };
+    return this.mapToUserDetailDTO(user);
   }
 
   // 删除用户
-  async deleteUser(id: number): Promise<ApiResponse<void>> {
+  async deleteUser(id: number): Promise<void> {
     const success = await this.userRepository.delete(id);
     if (!success) {
       throw new NotFoundException('用户不存在或删除失败');
     }
-
-    return {
-      code: 200,
-      message: '删除成功',
-    };
   }
 
-  // 禁用用户（实际应用中可能需要在数据库中添加is_disabled字段）
-  async disableUser(id: number): Promise<ApiResponse<UserDetailDTO>> {
-    // 这里简化处理，实际项目中应该在User实体添加is_disabled字段
-    // 并通过更新该字段来实现禁用功能
-
+  // 更新用户状态（启用/禁用）
+  async updateUserStatus(
+    id: number,
+    isDisabled: boolean,
+  ): Promise<UserDetailDTO> {
     // 先检查用户是否存在
     const user = await this.userRepository.findById(id);
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
 
-    // 这里我们可以通过更新用户信息的方式来标记禁用
-    // 例如更新bio字段添加禁用标记
+    // 根据isDisabled参数更新用户状态
+    // 实际应用中应该是更新is_disabled字段
+    // 这里简化处理，通过bio字段添加或移除禁用标记
+    let updatedBio = user.bio || '';
+    if (isDisabled) {
+      // 如果要禁用用户且bio中没有禁用标记，则添加
+      if (!updatedBio.startsWith('[已禁用]')) {
+        updatedBio = `[已禁用] ${updatedBio}`;
+      }
+    } else {
+      // 如果要启用用户且bio中有禁用标记，则移除
+      if (updatedBio.startsWith('[已禁用]')) {
+        updatedBio = updatedBio.substring('[已禁用] '.length);
+      }
+    }
+
     const updatedUser = await this.userRepository.update(id, {
-      // 实际应用中应该是：is_disabled: true
-      bio: `[已禁用] ${user.bio || ''}`,
+      // 实际应用中应该是：is_disabled: isDisabled
+      bio: updatedBio,
     });
 
     if (!updatedUser) {
-      throw new NotFoundException('禁用用户失败');
+      throw new NotFoundException('更新用户状态失败');
     }
 
-    return {
-      code: 200,
-      message: '用户已禁用',
-      data: this.mapToUserDetailDTO(updatedUser),
-    };
+    return this.mapToUserDetailDTO(updatedUser);
   }
 
   // 辅助方法：将User实体转换为UserDetailDTO

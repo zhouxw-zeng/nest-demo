@@ -51,7 +51,6 @@ export interface UserUpdateDTO {
 export interface LoginResponseDTO {
   token?: string; // 可以扩展JWT token
   user: UserDetailDTO;
-  message: string;
 }
 
 // 通用响应DTO
