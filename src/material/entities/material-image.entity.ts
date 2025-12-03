@@ -41,9 +41,11 @@ export class MaterialImage {
   @Column({
     name: 'created_by_id',
     type: 'int',
+    nullable: true,
+    default: null,
     comment: '创建人ID',
   })
-  createdById: number;
+  createdById: number | null;
 
   @UpdateDateColumn({ name: 'updated_at', comment: '更新时间' })
   updatedTime: Date;

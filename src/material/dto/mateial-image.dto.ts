@@ -27,7 +27,7 @@ export interface MaterialImageResponseDto {
   isDisabled: MaterialImageStatusEnum; // 是否禁用
   createTime: Date; // 创建时间
   updateTime: Date; // 更新时间
-  createById: number; // 创建人ID
+  createById: number | null; // 创建人ID
 }
 
 // 图片素材分页查询响应DTO
