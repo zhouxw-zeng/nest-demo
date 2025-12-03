@@ -8,8 +8,8 @@ export interface ApiResponse<T = any> {
 // 分页响应数据接口
 export interface PageData<T = any> {
   total: number;
-  page: number;
-  size: number;
+  page?: number | null;
+  size?: number | null;
   dataList: T[];
 }
 
@@ -61,8 +61,8 @@ export class ResponseUtil {
   static page<T = any>(
     dataList: T[],
     total: number,
-    page: number,
-    size: number,
+    page?: number | null,
+    size?: number | null,
     message: string = '操作成功',
   ): ApiPageResponse<T> {
     return {

@@ -16,6 +16,7 @@ export interface CatBreedCreateDTO {
 
 // 猫品种更新DTO
 export interface CatBreedUpdateDTO {
+  id: number; // 唯一ID
   name?: string; // 品种名称
   nameEn?: string; // 英文名称
   description?: string; // 特点描述
@@ -38,7 +39,6 @@ export interface CatBreedResponseDTO {
 
 // 分页查询结果DTO
 export interface CatBreedPaginationResponseDTO {
-  id: string; // 分页查询结果标识
   dataList: CatBreedResponseDTO[]; // 数据列表
   total: number; // 总数
   currentPage: number; // 当前页码

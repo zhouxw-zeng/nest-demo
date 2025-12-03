@@ -6,6 +6,7 @@ import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtModule } from '@nestjs/jwt';
 import { CatsModule } from './cats/cats.module';
+import { MaterialModule } from './material/material.module';
 
 import { databaseConfig } from './config/database.config';
 // import { CatBreed } from './cats/entities/cat-breed.entity';
@@ -24,6 +25,7 @@ import { databaseConfig } from './config/database.config';
     CatsModule,
     UserModule,
     AuthModule,
+    MaterialModule,
   ],
   controllers: [AppController],
   providers: [AppService],
