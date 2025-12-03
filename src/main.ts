@@ -28,4 +28,9 @@ async function bootstrap() {
     `API 文档地址: http://localhost:${process.env.PORT ?? 3032}/api-docs`,
   );
 }
-bootstrap();
+
+// 处理Promise以避免lint警告
+void bootstrap().catch((error) => {
+  console.error('Failed to start application:', error);
+  process.exit(1);
+});
